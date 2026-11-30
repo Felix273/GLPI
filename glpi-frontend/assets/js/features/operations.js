@@ -212,7 +212,7 @@ function getCustomWidgetData(source) {
     if (source === 'status' || source === 'warranty') return { labels: ['Available', 'Assigned', 'Maintenance', 'Other'], values: source === 'warranty' ? [state.dashboardMetrics.expiring || 0, Math.max((state.dashboardMetrics.total || 0) - (state.dashboardMetrics.expiring || 0), 0)] : (state.dashboardStatusCounts || [0, 0, 0, 0]) };
     if (source === 'recent') return { labels: (state.dashboardAssets || []).slice(0, 6).map(asset => asset.name || 'Unnamed'), values: (state.dashboardAssets || []).slice(0, 6).map(() => 1) };
     if (source === 'software') return { labels: ['Software inventory'], values: [state.dashboardSoftwareCounts?.Software || 0] };
-    return { labels: DASHBOARD_STATS.map(stat => stat.label), values: DASHBOARD_STATS.map(stat => state.dashboardTypeCounts[stat.id] || 0) };
+    const stats = typeof getVisibleDashboardStats === 'function' ? getVisibleDashboardStats() : DASHBOARD_STATS; return { labels: stats.map(stat => stat.label), values: stats.map(stat => state.dashboardTypeCounts[stat.id] || 0) };
 }
 
 function getWidgetMarkup(widget, data) {

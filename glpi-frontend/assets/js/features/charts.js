@@ -1,3 +1,21 @@
+function getVisibleDashboardStats() {
+    const items = state.systemSettings?.sidebar?.items;
+    if (!Array.isArray(items) || !items.length) return DASHBOARD_STATS;
+    const visible = new Set();
+    for (const item of items) {
+        if (!item) continue;
+        if (item.type === 'group') {
+            if (item.visible === false) continue;
+            for (const sub of item.items || []) {
+                if (sub?.type === 'link' && sub.visible !== false && sub.view) visible.add(sub.view);
+            }
+        } else if (item.type === 'link' && item.visible !== false && item.view) {
+            visible.add(item.view);
+        }
+    }
+    return DASHBOARD_STATS.filter(s => visible.has(s.view));
+}
+
 // Charts
 function initCharts() {
     if (typeof Chart === 'undefined') return;
@@ -11,15 +29,16 @@ function initCharts() {
     Chart.defaults.font.family = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     Chart.defaults.font.size = 10;
 
+    const visibleStats = getVisibleDashboardStats();
     const typeCtx = document.getElementById('assetTypeChart')?.getContext('2d');
     if (typeCtx) {
         state.charts.type = new Chart(typeCtx, {
             type: 'doughnut',
             data: {
-                labels: DASHBOARD_STATS.map(s => s.label),
+                labels: visibleStats.map(s => s.label),
                 datasets: [{
-                    data: DASHBOARD_STATS.map(s => state.dashboardTypeCounts[s.id] || 0),
-                    backgroundColor: DASHBOARD_STATS.map(s => DASHBOARD_UI[s.view]?.color || CHART_COLORS.primary),
+                    data: visibleStats.map(s => state.dashboardTypeCounts[s.id] || 0),
+                    backgroundColor: visibleStats.map(s => DASHBOARD_UI[s.view]?.color || CHART_COLORS.primary),
                     borderColor: theme === 'dark' ? '#101b2d' : '#ffffff',
                     borderWidth: 3,
                     hoverOffset: 5
