@@ -191,7 +191,7 @@ async function loadSlaLicenceDropdowns() {
         });
         const softwareSelect = document.getElementById('licenseSoftware');
         if (softwareSelect) {
-            softwareSelect.innerHTML = '<option value="">Select GLPI software…</option>' +
+            softwareSelect.innerHTML = '<option value="">Select a software application…</option>' +
                 state.slaLicenceSoftwares
                     .map((software) => `<option value="${Number(software.id)}">${escapeHtml(software.name || 'Unnamed software')}</option>`)
                     .join('');
@@ -379,7 +379,7 @@ async function submitLicenseForm(event) {
         const softwareId = Number(document.getElementById('licenseSoftware')?.value || 0);
         if (!supplierValue || supplierValue === 'new') throw new Error('Select or create a supplier.');
         const supplierId = Number(supplierValue);
-        if (!softwareId) throw new Error('Select the GLPI software this license covers.');
+        if (!softwareId) throw new Error('Select the software application this license covers.');
         if (!ownerId && !ownerName) throw new Error('System Owner / Directorate is required.');
         if (validFrom && endDate && validFrom > endDate)
             throw new Error('Expiry date must be on or after the valid-from date.');
@@ -594,7 +594,7 @@ async function viewLicenseRecord(apiType, id) {
                     ${detailRow('Product name', item.name || 'N/A')}
                     ${detailRow('GLPI ID', item.id)}
                     ${detailRow('Type', isSla ? 'SLA agreement' : 'Software license')}
-                    ${!isSla ? detailRow('GLPI software', slaLicenceSoftwareName(item.softwares_id)) : ''}
+                    ${!isSla ? detailRow('Software application', slaLicenceSoftwareName(item.softwares_id)) : ''}
                     ${!isSla ? detailRow('Entitlement', Number(item.number) === -1 ? 'Unlimited' : `${Number(item.number) || 1} licenses`) : ''}
                     ${!isSla && item.serial ? detailRow('Serial number', item.serial) : ''}
                 </div>
