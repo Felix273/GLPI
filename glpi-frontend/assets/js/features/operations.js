@@ -7,8 +7,8 @@ const OPERATIONAL_ASSET_APIS = new Set(['Computer', 'Monitor', 'Peripheral', 'Ph
 const ENHANCED_DOCUMENT_LIMIT_BYTES = 5 * 1024 * 1024;
 const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const DASHBOARD_LAYOUT_KEY = 'glpi_dashboard_layout';
-const DEFAULT_DASHBOARD_WIDGETS = ['asset-stats', 'charts', 'software', 'quick-actions', 'recent-activity', 'warranty-watch', 'team-notes'];
-const DEFAULT_HIDDEN_DASHBOARD_WIDGETS = ['warranty-watch', 'team-notes'];
+const DEFAULT_DASHBOARD_WIDGETS = ['asset-stats', 'charts', 'software', 'quick-actions', 'recent-activity', 'asset-maintenance', 'team-notes'];
+const DEFAULT_HIDDEN_DASHBOARD_WIDGETS = ['team-notes'];
 const CUSTOM_DASHBOARD_WIDGETS_KEY = 'glpi_custom_dashboard_widgets';
 const DASHBOARD_WIDGET_CONFIG_KEY = 'glpi_dashboard_widget_config';
 const CUSTOM_WIDGET_TYPES = ['kpi', 'pie', 'doughnut', 'bar', 'table', 'list', 'notes', 'warranty'];
@@ -477,8 +477,7 @@ async function loadDashboard() {
             ensureUsersLoaded()
         ]);
         await loadRecentAssets();
-        const warrantyCount = document.getElementById('dashboardWarrantyCount');
-        if (warrantyCount) warrantyCount.textContent = `${state.dashboardMetrics.expiring || 0} assets`;
+        updateDashboardMaintenanceSummary();
         initCharts();
         renderCustomDashboardWidgets();
         checkAlerts();
@@ -2102,6 +2101,7 @@ window.updateAssetMaintenanceStatus = async function(apiType, id, value, selectE
     await saveAssetMeta(apiType, id, { maintenanceStatus: next, maintenanceUpdatedAt: new Date().toISOString() });
     await appendAssetActivity(apiType, id, { type: 'maintenance', title: next === 'maintained' ? 'Marked as Maintained' : 'Marked as Not maintained', description: 'Updated from Asset Maintenance view.' });
     filterMaintenanceBrowserRows(false);
+    updateDashboardMaintenanceSummary();
     showToast(`Asset marked as ${next === 'maintained' ? 'Maintained' : 'Not maintained'}`, 'success');
 };
 
@@ -2158,3 +2158,11 @@ window.updateAssetMaintenanceStatus = async function(apiType, id, value, selectE
     filterMaintenanceBrowserRows(false);
     showToast(`Asset marked as ${next === 'maintained' ? 'Maintained' : 'Not maintained'}`, 'success');
 };
+
+function updateDashboardMaintenanceSummary() {
+    const el = document.getElementById('dashboardMaintenanceSummary');
+    if (!el) return;
+    const ops = (state.dashboardAssets || []).filter(a => OPERATIONAL_ASSET_APIS.has(a.assetType));
+    const maintained = ops.filter(a => getEffectiveMaintenanceStatus(a, getAssetMeta(a.assetType, a.id)) === 'maintained').length;
+    el.textContent = `${maintained} maintained · ${Math.max(0, ops.length - maintained)} not maintained`;
+}

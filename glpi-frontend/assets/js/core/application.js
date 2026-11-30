@@ -196,21 +196,11 @@ const DASHBOARD_KPIS = [
   {
     id: "maintenanceAssetCount",
     key: "maintenance",
-    label: "Under maintenance",
-    note: "Broken or requiring attention",
+    label: "Asset Maintenance",
+    note: "Track maintained & pending equipment",
     icon: "fa-screwdriver-wrench",
     color: "#d97706",
     tint: "rgba(217, 119, 6, .12)",
-    action: "navigateTo('alerts')",
-  },
-  {
-    id: "expiringWarrantyCount",
-    key: "expiring",
-    label: "Expiring warranties",
-    note: "Due within 30 days",
-    icon: "fa-shield-halved",
-    color: "#dc2626",
-    tint: "rgba(220, 38, 38, .12)",
     action: "navigateTo('alerts')",
   },
 ];
